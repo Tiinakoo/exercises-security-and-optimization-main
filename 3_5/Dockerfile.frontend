@@ -1,0 +1,26 @@
+FROM ubuntu:24.04
+
+RUN apt-get update && \
+    apt-get install -y curl && \
+    curl -sL https://deb.nodesource.com/setup_16.x | bash && \
+    apt-get install -y nodejs && \
+    npm install -g serve
+
+WORKDIR /usr/src/app
+
+RUN useradd -m appuser
+
+COPY code/example-frontend .
+
+ENV REACT_APP_BACKEND_URL=http://localhost:8080
+
+RUN chown -R appuser:appuser .
+
+USER appuser
+
+RUN npm install && \
+    npm run build
+
+EXPOSE 5001
+
+CMD ["serve", "-s", "-l", "5001", "build"]
